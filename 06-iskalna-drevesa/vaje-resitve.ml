@@ -28,7 +28,18 @@ type 'a tree =
 
 let leaf x = Node (Empty, x, Empty)
 
-let test_tree = Node (Node (leaf 0, 2, Empty), 5, Node (leaf 6, 7, leaf 11))
+let test_tree = 
+  Node (
+    Node (
+      leaf 0,
+      2, 
+      Empty), 
+    5, 
+    Node (
+      leaf 6, 
+      7, 
+      leaf 11)
+    )
 
 (*----------------------------------------------------------------------------*
  Funkcija `mirror` vrne prezrcaljeno drevo. Na primeru `test_tree` torej vrne
@@ -100,16 +111,15 @@ let primer_list_of_tree = list_of_tree test_tree
  torej drevo npr. ni oblike `Node (leaf 1, 1, leaf 2)`. Prazno drevo je BST.
 [*----------------------------------------------------------------------------*)
 
-let is_bst tree =
+let is_bst_list tree =
   let rec is_ordered = function
     | [] | [_] -> true
     | x :: y :: rest -> x < y && is_ordered (y :: rest)
   in
   tree |> list_of_tree |> is_ordered
 
-(* Lahko pa za vsako poddrevo hkrati izračunamo še njegov najmanjši in
-   največji element. *)
-let is_bst' tree =
+
+let is_bst tree =
   let rec aux = function
     | Empty -> failwith "Ne more se zgoditi"
     | Node (Empty, x, Empty) -> (x, true, x)
@@ -180,8 +190,9 @@ let primer_member2 = member2 3 test_tree
 
 (*
  Funkcija `member` se spusti le po eni poti od korena proti listom, zato
- porabi O(log n) časa. Funkcija `member2` pa mora v najslabšem primeru
- pregledati vsa vozlišča, kar nas stane O(n) časa.
+ porabi O(log n) časa. 
+ Funkcija `member2` pa mora v najslabšem primeru pregledati vsa vozlišča, 
+ kar nas stane O(n) časa.
 *)
 
 (*----------------------------------------------------------------------------*
@@ -270,46 +281,6 @@ let primer_delete = delete 7 test_tree
  Nato v prazno AVL drevo dodajte še elemente 3, 1 in 2. Kaj je drugače?
 [*----------------------------------------------------------------------------*)
 
-(*
- Ko dodamo 3, je drevo v korenu 1 neuravnoteženo, zato ga zavrtimo v levo:
-
-     1                  2
-      \                / \
-       2      --->    1   3
-        \
-         3
-
- Ko dodamo 5, je neuravnoteženo poddrevo s korenom 3, ki ga zavrtimo v levo.
- Ko dodamo 6, je neuravnoteženo celotno drevo, zato ga zavrtimo v levo v
- korenu 2:
-
-     2                       4
-    / \                    /   \
-   1   4         --->     2     5
-      / \                / \     \
-     3   5              1   3     6
-          \
-           6
-
- Ko dodamo 7, zavrtimo poddrevo s korenom 5 in dobimo popolno drevo:
-
-          4
-        /   \
-       2     6
-      / \   / \
-     1   3 5   7
-
- Pri elementih 3, 1 in 2 je drevo neuravnoteženo v korenu 3, vendar ena
- rotacija ne zadošča, saj bi z rotacijo v desno dobili drevo, ki je
- neuravnoteženo v drugo smer. Zato najprej levo poddrevo zavrtimo v levo, nato
- pa celotno drevo v desno:
-
-       3              3            2
-      /              /            / \
-     1      --->    2     --->   1   3
-      \            /
-       2          1
-*)
 
 (*----------------------------------------------------------------------------*
  Funkcija `is_avl` preveri, ali je drevo uravnoteženo, torej ali se v vsakem
@@ -324,17 +295,6 @@ let primer_delete = delete 7 test_tree
 let rec is_avl = function
   | Empty -> true
   | Node (l, _, r) -> abs (height l - height r) <= 1 && is_avl l && is_avl r
-
-(*
- Funkcijo `height` kličemo v vsakem vozlišču in vsakič obišče vsa vozlišča
- njegovega poddrevesa. Vsako vozlišče je tako obiskano enkrat za vsakega od
- svojih prednikov. Ker ima AVL drevo višino O(log n), ima vsako vozlišče
- O(log n) prednikov, zato funkcija porabi O(n log n) časa.
-
- Hitreje gre, če višino in uravnoteženost računamo hkrati. Pomožna funkcija
- vrne `Some h`, če je drevo uravnoteženo in ima višino `h`, sicer pa `None`.
- Tako vsako vozlišče obiščemo le enkrat, kar nas stane O(n) časa.
-*)
 
 let is_avl' tree =
   let rec aux = function
@@ -462,10 +422,7 @@ let avl_test_tree =
       Node (Empty, 8, leaf 9) )
 
 (*
- Ko izbrišemo 9, je drevo v korenu 7 neuravnoteženo, saj ima levo poddrevo
- višino 3, desno pa 1. Levo poddrevo s korenom 4 pa je uravnoteženo, saj imata
- obe njegovi poddrevesi višino 2. Funkcija `balance` s predavanj v tem primeru
- naredi dvojno rotacijo in dobimo drevo
+ Po izbrisu 9 dobimo drevo
 
           5
         /   \
@@ -475,16 +432,7 @@ let avl_test_tree =
     / \
    1   3
 
- ki v vozlišču 4 ni uravnoteženo. Pravilno je, da tudi v tem primeru drevo
- zavrtimo le enkrat v desno.
-
- Pri dodajanju se to ne more zgoditi: če se po dodajanju levo poddrevo zviša,
- se je zvišalo zaradi enega od svojih poddreves, zato njegovi poddrevesi nista
- enako visoki. Pri brisanju pa se zniža desno poddrevo, levo pa ostane takšno,
- kot je bilo. Funkcijo `balance` popravimo tako, da enojno rotacijo naredimo
- tudi, kadar sta poddrevesi višjega poddrevesa enako visoki, torej pogoja
- `imbalance l = 1` in `imbalance r = -1` zamenjamo z `imbalance l >= 0` in
- `imbalance r <= 0`.
+ ki v vozlišču 4 ni uravnoteženo.
 *)
 
 let balance tree =
@@ -527,17 +475,6 @@ let primer_avl_delete_2 = is_avl (avl_delete 9 avl_test_tree)
  vozlišči O(log n).
 [*----------------------------------------------------------------------------*)
 
-(*
- Za `h = 0` in `h = 1` neenakost velja, saj je `N(0) = 0 = 2^0 - 1` in
- `N(1) = 1 >= 2^(1/2) - 1`. Ker je `N` naraščajoča, je `N(h - 1) >= N(h - 2)`,
- zato za `h >= 2` po indukciji velja
-
-   N(h) = 1 + N(h - 1) + N(h - 2) >= 1 + 2 N(h - 2)
-        >= 1 + 2 (2^((h - 2)/2) - 1) = 2^(h/2) - 1.
-
- Za AVL drevo z `n` vozlišči in višino `h` je torej `n >= N(h) >= 2^(h/2) - 1`,
- od koder sledi `h <= 2 log2 (n + 1)`, kar je O(log n).
-*)
 
 (*----------------------------------------------------------------------------*
  ## Slovarji
