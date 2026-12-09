@@ -13,8 +13,6 @@ Stroje pišemo in poganjamo na strani [turingmachine.io](https://turingmachine.i
 
 1. Na turingmachine.io poženite stroj `increment.yml` s predavanj na vhodih `1011`, `1010` in `111`. Popravite stroj, da se bo vedno ustavil na prvi števki rezultata.
 
-    Namig: med stanji `carry` in `done` dodajte novo stanje.
-
 2. Sestavite stroj, ki številu prišteje 2, npr. `1011` ↦ `1101` in `1` ↦ `11`. Nalogo rešite na dva načina:
 
     - neposredno, pri čemer upoštevate, da je 2 dvojiško `10`, zato se zadnja števka ne spremeni;
