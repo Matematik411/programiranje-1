@@ -111,15 +111,15 @@ Stroje pišemo in poganjamo na strani [turingmachine.io](https://turingmachine.i
       left:
         [1,0]: L
         ' '  : {R: first}
-      # na 1 ni prehoda, zato se stroj tam ustavi
       first:
         0: {R: zero}
+        1: {L: last}
       zero:
-        [1,0]: {L: erase}
+        [1,0]: {L: last}
         ' '  : {L: done}
-      # za ničlo so še števke, zato jo pobrišemo
-      erase:
-        0: {write: ' ', R: done}
+      last:
+        0  : {write: ' ', R: done}
+        ' ': {R: done}
       done:
     ```
 
